@@ -1,0 +1,28 @@
+name: unpack
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          shopt -s nullglob
+          tars=(bundles-*-repo*.tar.gz)
+          if [ ${#tars[@]} -eq 0 ]; then echo "no tar"; exit 0; fi
+          mkdir -p /tmp/unpack
+          tar -xzf "${tars[0]}" -C /tmp/unpack
+          find /tmp/unpack -type f
+          mainfile=$(find /tmp/unpack -name main.py -printf '%d %p\n' | sort -n | head -n 1 | cut -d' ' -f2-)
+          src=$(dirname "$mainfile")
+          cp -a "$src"/. .
+          grep -q "make.fun/badge" README.md || printf '\n[![make.fun](https://make.fun/badge/u-anhtan7d123-one-line-real-pain-deploying-on-a-friday-437e15b5.svg)](https://make.fun/bounty/u-anhtan7d123-one-line-real-pain-deploying-on-a-friday-437e15b5) [![rank](https://make.fun/badge/u-anhtan7d123-one-line-real-pain-deploying-on-a-friday-437e15b5/kennas24/makefun-deploying-friday/rank.svg)](https://make.fun/bounty/u-anhtan7d123-one-line-real-pain-deploying-on-a-friday-437e15b5) [![reward](https://make.fun/badge/u-anhtan7d123-one-line-real-pain-deploying-on-a-friday-437e15b5/kennas24/makefun-deploying-friday/reward.svg)](https://make.fun/bounty/u-anhtan7d123-one-line-real-pain-deploying-on-a-friday-437e15b5)\n\nBounty: https://make.fun/bounty/u-anhtan7d123-one-line-real-pain-deploying-on-a-friday-437e15b5\n' >> README.md
+          rm -f "${tars[0]}"
+          rm -rf .github
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Update entry files" || exit 0
+          git push
