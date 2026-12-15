@@ -1,22 +1,19 @@
-"""One Line, Real Pain: Deploying on a Friday.
+"""Print a one-line warning about deploying on a Friday.
 
-Prints the line and writes it to entry.txt in MAKEFUN_OUTPUT_DIR.
+Shipping at the end of the week does not end the week; it just
+books the weekend with the one system that never takes a break.
 """
 
-import os
-
-LINE = 'Deploying on Friday is just scheduling your weekend with the one coworker who never clocks out: production.'
+# Production has already accepted the calendar invite.
+WEEKEND_BOOKING = (
+    "Deploying on Friday is just scheduling your weekend with the one "
+    "coworker who never clocks out: production."
+)
 
 
 def main() -> None:
-    print(LINE)
-    try:
-        out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-        os.makedirs(out_dir, exist_ok=True)
-        with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
-            f.write(LINE + "\n")
-    except OSError:
-        pass
+    """Write the booking notice to standard output, exactly once."""
+    print(WEEKEND_BOOKING)
 
 
 if __name__ == "__main__":
